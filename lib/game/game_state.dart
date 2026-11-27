@@ -590,6 +590,9 @@ class GameState extends ChangeNotifier {
   MergeEvent? lastMerge;
   int _mergeEventId = 0;
 
+  // Callback notified when a plane is merged or newly added/bought
+  VoidCallback? onMergeOrPlaneAdded;
+
   // Active aerobatic maneuver on the main racetrack
   String? activeManeuverPlaneId;
   ManeuverConfig? currentTrackManeuver;
@@ -938,6 +941,8 @@ class GameState extends ChangeNotifier {
       _giftBoxAcc = 25.0;
     }
 
+    onMergeOrPlaneAdded?.call();
+
     notifyListeners();
     return true;
   }
@@ -946,6 +951,7 @@ class GameState extends ChangeNotifier {
     if (index >= 0 && index < slots.length && slots[index].isGiftBox) {
       final giftLevel = max(1, currentBuyPlaneLevel);
       slots[index] = GridSlot(level: giftLevel);
+      onMergeOrPlaneAdded?.call();
       notifyListeners();
     }
   }
@@ -1104,6 +1110,7 @@ class GameState extends ChangeNotifier {
     );
 
     _onMergeSuccess(newLvl);
+    onMergeOrPlaneAdded?.call();
     notifyListeners();
   }
 

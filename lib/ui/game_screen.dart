@@ -58,6 +58,18 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver, Ti
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final gs = context.read<GameState>();
+    final ads = context.read<AdService>();
+    gs.onMergeOrPlaneAdded = () {
+      if (mounted) {
+        ads.notifyMergeOrBuy(context: context);
+      }
+    };
+  }
+
+  @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _landingController?.dispose();
@@ -746,6 +758,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver, Ti
             final isUnlocked = gs.highestDiscoveredLevel >= 10;
             return GestureDetector(
               onTap: () {
+                context.read<AdService>().notifyActionClick(context: context);
                 if (isUnlocked) {
                   Navigator.of(context).push(
                     MaterialPageRoute(
@@ -951,7 +964,10 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver, Ti
     Color? badgeColor,
   }) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: () {
+        context.read<AdService>().notifyActionClick(context: context);
+        onTap();
+      },
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -1117,7 +1133,10 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver, Ti
 
           // Right: Collection Book (12 / 60)
           GestureDetector(
-            onTap: () => showCollectionSheet(context),
+            onTap: () {
+              context.read<AdService>().notifyActionClick(context: context);
+              showCollectionSheet(context);
+            },
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
@@ -1403,6 +1422,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver, Ti
 
     return GestureDetector(
       onTap: () {
+        context.read<AdService>().notifyActionClick(context: context);
         if (isUnlocked) {
           showDialog(
             context: context,

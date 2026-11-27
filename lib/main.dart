@@ -7,18 +7,22 @@ import 'services/ad_service.dart';
 import 'services/save_service.dart';
 import 'ui/splash_screen.dart';
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]);
 
-  runApp(const AirMergeApp());
+  final adService = UnityAdService();
+  await adService.init();
+
+  runApp(AirMergeApp(adService: adService));
 }
 
 class AirMergeApp extends StatelessWidget {
-  const AirMergeApp({super.key});
+  final AdService adService;
+  const AirMergeApp({super.key, required this.adService});
 
   @override
   Widget build(BuildContext context) {
@@ -27,8 +31,8 @@ class AirMergeApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (_) => GameState(SaveService())..init(),
         ),
-        Provider<AdService>(
-          create: (_) => FakeAdService(),
+        Provider<AdService>.value(
+          value: adService,
         ),
       ],
       child: MaterialApp(
