@@ -1,0 +1,51 @@
+workflows:
+  ios-unsigned:
+    name: "Air Merge (Unsigned IPA)"
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+      cancel_previous_builds: true
+
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+
+    scripts:
+      - name: Get Flutter packages
+        script: flutter pub get
+
+      - name: Install CocoaPods
+        script: |
+          cd ios
+          pod install
+
+      - name: Flutter build iOS (unsigned release)
+        script: |
+          flutter build ios --release --no-codesign
+
+      - name: Package unsigned IPA
+        script: |
+          mkdir -p Payload
+          cp -r build/ios/iphoneos/Runner.app Payload/
+          zip -r AirMerge-unsigned.ipa Payload
+          rm -rf Payload
+
+    artifacts:
+      - "*.ipa"
+      - build/ios/iphoneos/Runner.app
+      - /tmp/xcodebuild_logs/*.log
+
+    publishing:
+      email:
+        recipients:
+          - rayo.trans09@gmail.com
+        notify:
+          success: true
+          failure: true
