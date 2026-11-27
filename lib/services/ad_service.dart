@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:app_tracking_transparency/app_tracking_transparency.dart';
 import 'package:unity_ads_plugin/unity_ads_plugin.dart';
 
 abstract class AdService {
@@ -30,6 +31,23 @@ class UnityAdService implements AdService {
   @override
   Future<void> init() async {
     if (kIsWeb) return;
+
+    // Request App Tracking Transparency permission on iOS before initializing ad SDK
+    if (Platform.isIOS) {
+      try {
+        final status = await AppTrackingTransparency.trackingAuthorizationStatus;
+        if (status == TrackingStatus.notDetermined) {
+          // Small delay for UI readiness on app launch
+          await Future.delayed(const Duration(milliseconds: 200));
+          final requestedStatus = await AppTrackingTransparency.requestTrackingAuthorization();
+          debugPrint('ATT Authorization status: $requestedStatus');
+        } else {
+          debugPrint('ATT Status already determined: $status');
+        }
+      } catch (e) {
+        debugPrint('ATT request error: $e');
+      }
+    }
 
     final gameId = (Platform.isIOS) ? iosGameId : androidGameId;
 
