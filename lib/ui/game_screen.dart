@@ -472,29 +472,44 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver, Ti
 
   void _showAutoMergeConfirmDialog(BuildContext context, GameState gs) {
     SoundService().hapticSelection();
+    final isFree = !gs.hasUsedFreeAutoMerge;
+
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF16253B),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: const BorderSide(color: Colors.cyanAccent, width: 1.5)),
-        title: const Row(
+        title: Row(
           children: [
-            Icon(Icons.smart_toy_rounded, color: Colors.cyanAccent, size: 28),
-            SizedBox(width: 10),
-            Text('Auto-Merge Drone', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
+            const Icon(Icons.smart_toy_rounded, color: Colors.cyanAccent, size: 28),
+            const SizedBox(width: 10),
+            const Text('Auto-Merge Drone', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
+            const Spacer(),
+            if (isFree)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: Colors.green,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Text('FREE', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
+              ),
           ],
         ),
-        content: const Column(
+        content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Deploy the automated drone assistant to automatically merge matching planes on your apron for 2 Minutes (120 seconds)!', style: TextStyle(color: Colors.white70, fontSize: 14)),
-            SizedBox(height: 12),
+            const Text('Deploy the automated drone assistant to automatically merge matching planes on your apron for 2 Minutes (120 seconds)!', style: TextStyle(color: Colors.white70, fontSize: 14)),
+            const SizedBox(height: 12),
             Row(
               children: [
-                Icon(Icons.ondemand_video_rounded, color: Colors.amberAccent, size: 18),
-                SizedBox(width: 6),
-                Text('Watch a short video ad to activate', style: TextStyle(color: Colors.amberAccent, fontSize: 12, fontWeight: FontWeight.bold)),
+                Icon(isFree ? Icons.card_giftcard_rounded : Icons.ondemand_video_rounded, color: isFree ? Colors.greenAccent : Colors.amberAccent, size: 18),
+                const SizedBox(width: 6),
+                Text(
+                  isFree ? '1st Activation is 100% FREE! (No ad required)' : 'Watch a short video ad to activate',
+                  style: TextStyle(color: isFree ? Colors.greenAccent : Colors.amberAccent, fontSize: 12, fontWeight: FontWeight.bold),
+                ),
               ],
             ),
           ],
@@ -506,23 +521,34 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver, Ti
           ),
           ElevatedButton.icon(
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.blueAccent,
+              backgroundColor: isFree ? Colors.green : Colors.blueAccent,
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
-            icon: const Icon(Icons.play_arrow_rounded),
-            label: const Text('Claim (Watch Ad)', style: TextStyle(fontWeight: FontWeight.bold)),
+            icon: Icon(isFree ? Icons.check_circle_rounded : Icons.play_arrow_rounded),
+            label: Text(isFree ? 'Claim FREE' : 'Claim (Watch Ad)', style: const TextStyle(fontWeight: FontWeight.bold)),
             onPressed: () async {
               Navigator.pop(ctx);
-              final ads = context.read<AdService>();
-              final ok = await ads.showRewardedAd(context, rewardDescription: 'Activate Auto-Merge Drone for 2 Minutes!');
-              if (ok) {
+              if (isFree) {
+                gs.hasUsedFreeAutoMerge = true;
                 gs.activateAutoMerge(seconds: 120);
+                gs.save();
                 _showGlowNotification(
-                  message: 'Auto-Merge Active (120s)',
+                  message: 'Free Auto-Merge Active (120s)!',
                   icon: Icons.smart_toy_rounded,
-                  color: Colors.cyanAccent,
+                  color: Colors.greenAccent,
                 );
+              } else {
+                final ads = context.read<AdService>();
+                final ok = await ads.showRewardedAd(context, rewardDescription: 'Activate Auto-Merge Drone for 2 Minutes!');
+                if (ok) {
+                  gs.activateAutoMerge(seconds: 120);
+                  _showGlowNotification(
+                    message: 'Auto-Merge Active (120s)',
+                    icon: Icons.smart_toy_rounded,
+                    color: Colors.cyanAccent,
+                  );
+                }
               }
             },
           ),
@@ -533,29 +559,44 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver, Ti
 
   void _showAccelerateConfirmDialog(BuildContext context, GameState gs) {
     SoundService().hapticSelection();
+    final isFree = !gs.hasUsedFreeAccelerate;
+
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF16253B),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: const BorderSide(color: Colors.orangeAccent, width: 1.5)),
-        title: const Row(
+        title: Row(
           children: [
-            Icon(Icons.speed_rounded, color: Colors.orangeAccent, size: 28),
-            SizedBox(width: 10),
-            Text('Turbo Speed Boost', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
+            const Icon(Icons.speed_rounded, color: Colors.orangeAccent, size: 28),
+            const SizedBox(width: 10),
+            const Text('Turbo Speed Boost', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
+            const Spacer(),
+            if (isFree)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: Colors.green,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Text('FREE', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
+              ),
           ],
         ),
-        content: const Column(
+        content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Supercharge your airport racetrack with 2X flight speeds and double coin yields for 2 Minutes (120 seconds)!', style: TextStyle(color: Colors.white70, fontSize: 14)),
-            SizedBox(height: 12),
+            const Text('Supercharge your airport racetrack with 2X flight speeds and double coin yields for 2 Minutes (120 seconds)!', style: TextStyle(color: Colors.white70, fontSize: 14)),
+            const SizedBox(height: 12),
             Row(
               children: [
-                Icon(Icons.ondemand_video_rounded, color: Colors.amberAccent, size: 18),
-                SizedBox(width: 6),
-                Text('Watch a short video ad to activate', style: TextStyle(color: Colors.amberAccent, fontSize: 12, fontWeight: FontWeight.bold)),
+                Icon(isFree ? Icons.card_giftcard_rounded : Icons.ondemand_video_rounded, color: isFree ? Colors.greenAccent : Colors.amberAccent, size: 18),
+                const SizedBox(width: 6),
+                Text(
+                  isFree ? '1st Activation is 100% FREE! (No ad required)' : 'Watch a short video ad to activate',
+                  style: TextStyle(color: isFree ? Colors.greenAccent : Colors.amberAccent, fontSize: 12, fontWeight: FontWeight.bold),
+                ),
               ],
             ),
           ],
@@ -567,23 +608,34 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver, Ti
           ),
           ElevatedButton.icon(
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.orange.shade800,
+              backgroundColor: isFree ? Colors.green : Colors.orange.shade800,
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
-            icon: const Icon(Icons.play_arrow_rounded),
-            label: const Text('Claim (Watch Ad)', style: TextStyle(fontWeight: FontWeight.bold)),
+            icon: Icon(isFree ? Icons.check_circle_rounded : Icons.play_arrow_rounded),
+            label: Text(isFree ? 'Claim FREE' : 'Claim (Watch Ad)', style: const TextStyle(fontWeight: FontWeight.bold)),
             onPressed: () async {
               Navigator.pop(ctx);
-              final ads = context.read<AdService>();
-              final ok = await ads.showRewardedAd(context, rewardDescription: '2X Track Speed & Double Income for 2 Minutes!');
-              if (ok) {
+              if (isFree) {
+                gs.hasUsedFreeAccelerate = true;
                 gs.activateAccelerate(seconds: 120);
+                gs.save();
                 _showGlowNotification(
-                  message: '2X Track Speed (120s)',
+                  message: 'Free 2X Speed Boost Active (120s)!',
                   icon: Icons.speed_rounded,
-                  color: Colors.orangeAccent,
+                  color: Colors.greenAccent,
                 );
+              } else {
+                final ads = context.read<AdService>();
+                final ok = await ads.showRewardedAd(context, rewardDescription: '2X Track Speed & Double Income for 2 Minutes!');
+                if (ok) {
+                  gs.activateAccelerate(seconds: 120);
+                  _showGlowNotification(
+                    message: '2X Track Speed (120s)',
+                    icon: Icons.speed_rounded,
+                    color: Colors.orangeAccent,
+                  );
+                }
               }
             },
           ),

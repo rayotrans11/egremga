@@ -513,6 +513,8 @@ class GameState extends ChangeNotifier {
   int mergeCounter = 0; // "Merge Plane 0/30" quest target
   int mergeGoal = 30;
   int tierPurchases = 0;
+  bool hasUsedFreeAutoMerge = false;
+  bool hasUsedFreeAccelerate = false;
 
   // ---- Active Airport Skin ----
   String activeSkinId = 'outer_space';
@@ -1645,6 +1647,8 @@ class GameState extends ChangeNotifier {
     'activeSkin': activeSkinId,
     'mergeCounter': mergeCounter,
     'tierPurchases': tierPurchases,
+    'freeAuto': hasUsedFreeAutoMerge,
+    'freeAccel': hasUsedFreeAccelerate,
     'slots': slots.map((s) => s.toJson()).toList(),
     'track': trackPlanes.map((t) => t.toJson()).toList(),
     'accelerateUntil': accelerateUntil?.millisecondsSinceEpoch,
@@ -1668,6 +1672,8 @@ class GameState extends ChangeNotifier {
     playerName = json['name'] ?? playerName;
     highestDiscoveredLevel = json['highestLevel'] ?? highestDiscoveredLevel;
     totalMergesCount = json['totalMerges'] ?? 0;
+    hasUsedFreeAutoMerge = json['freeAuto'] ?? false;
+    hasUsedFreeAccelerate = json['freeAccel'] ?? false;
     hasSeenOnboarding = json['hasSeenOnboarding'] ?? false;
     hasCompletedTutorial = json['hasCompletedTutorial'] ?? false;
     activeSkinId = json['activeSkin'] ?? 'outer_space';
