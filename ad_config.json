@@ -1,5 +1,5 @@
 {
-  "merge_or_buy_threshold": 2,
-  "action_button_threshold": 4,
+  "merge_or_buy_threshold": 5,
+  "action_button_threshold": 5,
   "ads_enabled": true
 }
