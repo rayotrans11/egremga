@@ -286,34 +286,34 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver, Ti
 
     return Scaffold(
       backgroundColor: currentSkin.gradientColors.last,
-      body: Stack(
-        children: [
-          // Background airport tarmac gradient & optional world photography image
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: currentSkin.gradientColors,
+      body: RepaintBoundary(
+        key: _screenshotKey,
+        child: Stack(
+          children: [
+            // Background airport tarmac gradient & optional world photography image
+            Positioned.fill(
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: currentSkin.gradientColors,
+                  ),
                 ),
+                child: currentSkin.imageUrl != null
+                    ? Opacity(
+                        opacity: 0.22,
+                        child: Image.network(
+                          currentSkin.imageUrl!,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                        ),
+                      )
+                    : null,
               ),
-              child: currentSkin.imageUrl != null
-                  ? Opacity(
-                      opacity: 0.22,
-                      child: Image.network(
-                        currentSkin.imageUrl!,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-                      ),
-                    )
-                  : null,
             ),
-          ),
 
-          RepaintBoundary(
-            key: _screenshotKey,
-            child: SafeArea(
+            SafeArea(
               child: Column(
                 children: [
                 // 1. Top HUD Header (Avatar, Player name, Currencies, Merge Quest)
@@ -463,6 +463,129 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver, Ti
               ],
             ),
           ),
+        ],
+      ),
+    ),
+  );
+}
+
+
+  void _showAutoMergeConfirmDialog(BuildContext context, GameState gs) {
+    SoundService().hapticSelection();
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF16253B),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: const BorderSide(color: Colors.cyanAccent, width: 1.5)),
+        title: const Row(
+          children: [
+            Icon(Icons.smart_toy_rounded, color: Colors.cyanAccent, size: 28),
+            SizedBox(width: 10),
+            Text('Auto-Merge Drone', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
+          ],
+        ),
+        content: const Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Deploy the automated drone assistant to automatically merge matching planes on your apron for 2 Minutes (120 seconds)!', style: TextStyle(color: Colors.white70, fontSize: 14)),
+            SizedBox(height: 12),
+            Row(
+              children: [
+                Icon(Icons.ondemand_video_rounded, color: Colors.amberAccent, size: 18),
+                SizedBox(width: 6),
+                Text('Watch a short video ad to activate', style: TextStyle(color: Colors.amberAccent, fontSize: 12, fontWeight: FontWeight.bold)),
+              ],
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel', style: TextStyle(color: Colors.white54)),
+          ),
+          ElevatedButton.icon(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.blueAccent,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+            icon: const Icon(Icons.play_arrow_rounded),
+            label: const Text('Claim (Watch Ad)', style: TextStyle(fontWeight: FontWeight.bold)),
+            onPressed: () async {
+              Navigator.pop(ctx);
+              final ads = context.read<AdService>();
+              final ok = await ads.showRewardedAd(context, rewardDescription: 'Activate Auto-Merge Drone for 2 Minutes!');
+              if (ok) {
+                gs.activateAutoMerge(seconds: 120);
+                _showGlowNotification(
+                  message: 'Auto-Merge Active (120s)',
+                  icon: Icons.smart_toy_rounded,
+                  color: Colors.cyanAccent,
+                );
+              }
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showAccelerateConfirmDialog(BuildContext context, GameState gs) {
+    SoundService().hapticSelection();
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF16253B),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: const BorderSide(color: Colors.orangeAccent, width: 1.5)),
+        title: const Row(
+          children: [
+            Icon(Icons.speed_rounded, color: Colors.orangeAccent, size: 28),
+            SizedBox(width: 10),
+            Text('Turbo Speed Boost', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
+          ],
+        ),
+        content: const Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Supercharge your airport racetrack with 2X flight speeds and double coin yields for 2 Minutes (120 seconds)!', style: TextStyle(color: Colors.white70, fontSize: 14)),
+            SizedBox(height: 12),
+            Row(
+              children: [
+                Icon(Icons.ondemand_video_rounded, color: Colors.amberAccent, size: 18),
+                SizedBox(width: 6),
+                Text('Watch a short video ad to activate', style: TextStyle(color: Colors.amberAccent, fontSize: 12, fontWeight: FontWeight.bold)),
+              ],
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel', style: TextStyle(color: Colors.white54)),
+          ),
+          ElevatedButton.icon(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.orange.shade800,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+            icon: const Icon(Icons.play_arrow_rounded),
+            label: const Text('Claim (Watch Ad)', style: TextStyle(fontWeight: FontWeight.bold)),
+            onPressed: () async {
+              Navigator.pop(ctx);
+              final ads = context.read<AdService>();
+              final ok = await ads.showRewardedAd(context, rewardDescription: '2X Track Speed & Double Income for 2 Minutes!');
+              if (ok) {
+                gs.activateAccelerate(seconds: 120);
+                _showGlowNotification(
+                  message: '2X Track Speed (120s)',
+                  icon: Icons.speed_rounded,
+                  color: Colors.orangeAccent,
+                );
+              }
+            },
           ),
         ],
       ),
@@ -856,7 +979,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver, Ti
 
         // Lowered Auto Merge Button well below the FINISH line
         GestureDetector(
-          onTap: () async {
+          onTap: () {
             if (gs.isAutoMerging) {
               gs.stopAutoMerge();
               _showGlowNotification(
@@ -865,15 +988,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver, Ti
                 color: Colors.cyanAccent,
               );
             } else {
-              final ok = await ads.showRewardedAd(context, rewardDescription: 'Activate Auto-Merge Drone for 2 Minutes!');
-              if (ok) {
-                gs.activateAutoMerge(seconds: 120);
-                _showGlowNotification(
-                  message: 'Auto-Merge Active (120s)',
-                  icon: Icons.smart_toy_rounded,
-                  color: Colors.cyanAccent,
-                );
-              }
+              _showAutoMergeConfirmDialog(context, gs);
             }
           },
           child: Column(
@@ -906,7 +1021,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver, Ti
 
         // Accelerate (Speed Up) Button at bottom - 2nd tap stops speed boost
         GestureDetector(
-          onTap: () async {
+          onTap: () {
             if (gs.isAccelerating) {
               gs.stopAccelerate();
               _showGlowNotification(
@@ -915,15 +1030,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver, Ti
                 color: Colors.orangeAccent,
               );
             } else {
-              final ok = await ads.showRewardedAd(context, rewardDescription: '2X Track Speed & Double Income for 2 Minutes!');
-              if (ok) {
-                gs.activateAccelerate(seconds: 120);
-                _showGlowNotification(
-                  message: '2X Track Speed (120s)',
-                  icon: Icons.speed_rounded,
-                  color: Colors.orangeAccent,
-                );
-              }
+              _showAccelerateConfirmDialog(context, gs);
             }
           },
           child: Column(

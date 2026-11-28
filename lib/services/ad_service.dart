@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -174,13 +175,11 @@ class UnityAdService implements AdService {
   Future<bool> showRewardedAd(BuildContext context, {required String rewardDescription}) async {
     if (kIsWeb) return true;
 
-    // If Unity Ads isn't available or running in dev environment without ad fills,
-    // fallback gracefully so players are not blocked from earning game rewards
-    bool rewarded = false;
-
     if (!_isInitialized) {
       await init();
     }
+
+    final completer = Completer<bool>();
 
     try {
       await UnityAds.showVideoAd(
@@ -189,26 +188,32 @@ class UnityAdService implements AdService {
         onClick: (placementId) => debugPrint('Rewarded ad clicked: $placementId'),
         onSkipped: (placementId) {
           debugPrint('Rewarded ad skipped: $placementId');
-          rewarded = false;
           _loadRewarded();
+          if (!completer.isCompleted) completer.complete(false);
         },
         onComplete: (placementId) {
           debugPrint('Rewarded ad completed: $placementId');
-          rewarded = true;
           _loadRewarded();
+          if (!completer.isCompleted) completer.complete(true);
         },
         onFailed: (placementId, error, message) async {
           debugPrint('Rewarded ad failed ($placementId: $error - $message), showing fallback reward dialog');
           _loadRewarded();
-          rewarded = await _showFallbackMockDialog(context, rewardDescription: rewardDescription);
+          if (!completer.isCompleted) {
+            final fallbackOk = await _showFallbackMockDialog(context, rewardDescription: rewardDescription);
+            completer.complete(fallbackOk);
+          }
         },
       );
     } catch (e) {
       debugPrint('Exception showing rewarded ad: $e, displaying fallback');
-      rewarded = await _showFallbackMockDialog(context, rewardDescription: rewardDescription);
+      if (!completer.isCompleted) {
+        final fallbackOk = await _showFallbackMockDialog(context, rewardDescription: rewardDescription);
+        completer.complete(fallbackOk);
+      }
     }
 
-    return rewarded;
+    return completer.future;
   }
 
   Future<bool> _showFallbackMockDialog(BuildContext context, {required String rewardDescription}) async {
