@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:app_tracking_transparency/app_tracking_transparency.dart';
 import 'package:unity_ads_plugin/unity_ads_plugin.dart';
+import 'remote_ad_config.dart';
 
 abstract class AdService {
   Future<void> init();
@@ -31,6 +32,9 @@ class UnityAdService implements AdService {
   @override
   Future<void> init() async {
     if (kIsWeb) return;
+
+    // Load remote/cached ad thresholds
+    await RemoteAdConfig.loadConfig();
 
     // Request App Tracking Transparency permission on iOS before initializing ad SDK
     if (Platform.isIOS) {
@@ -110,9 +114,10 @@ class UnityAdService implements AdService {
 
   @override
   void notifyMergeOrBuy({required BuildContext context}) {
+    if (!RemoteAdConfig.adsEnabled) return;
     _mergeOrBuyCount++;
-    // Interstitial is placed on each 2 clicks on merge or add a new plane
-    if (_mergeOrBuyCount >= 2) {
+    // Interstitial is placed based on remotely configurable threshold (default: 2)
+    if (_mergeOrBuyCount >= RemoteAdConfig.mergeOrBuyThreshold) {
       _mergeOrBuyCount = 0;
       showInterstitialAd(context: context);
     }
@@ -120,9 +125,10 @@ class UnityAdService implements AdService {
 
   @override
   void notifyActionClick({required BuildContext context}) {
+    if (!RemoteAdConfig.adsEnabled) return;
     _actionButtonClickCount++;
-    // Interstitial is placed on each 4 buttons of UI (except share button)
-    if (_actionButtonClickCount >= 4) {
+    // Interstitial is placed based on remotely configurable threshold (default: 4)
+    if (_actionButtonClickCount >= RemoteAdConfig.actionButtonThreshold) {
       _actionButtonClickCount = 0;
       showInterstitialAd(context: context);
     }
