@@ -1,6 +1,6 @@
 workflows:
-  ios-unsigned:
-    name: "Air Merge (Unsigned IPA)"
+  ios-testflight:
+    name: "Air Merge"
     max_build_duration: 60
     instance_type: mac_mini_m2
 
@@ -12,29 +12,43 @@ workflows:
           include: true
       cancel_previous_builds: true
 
+    # This must match the App Store Connect integration name in Codemagic.
+    integrations:
+      app_store_connect: codeteam
+
     environment:
       flutter: stable
-      xcode: latest
+      # Xcode 27.1 includes the iOS SDK and simulator support needed to build
+      # and inspect the app on iPhone Duo.
+      xcode: "27.1"
       cocoapods: default
+      vars:
+        BUNDLE_ID: com.airmerge.game
+      ios_signing:
+        # These are the reference names of the profile and certificate uploaded
+        # under Codemagic Team settings > codemagic.yaml settings > Code signing identities.
+        provisioning_profiles:
+          - MergeProf
+        certificates:
+          - Rayo
 
     scripts:
       - name: Get Flutter packages
         script: flutter pub get
 
-      - name: Flutter build iOS (unsigned release)
-        script: |
-          flutter build ios --release --no-codesign
+      - name: Set up code signing
+        script: xcode-project use-profiles
 
-      - name: Package unsigned IPA
+      - name: Build signed Flutter IPA
         script: |
-          mkdir -p Payload
-          cp -r build/ios/iphoneos/Runner.app Payload/
-          zip -r AirMerge-unsigned.ipa Payload
-          rm -rf Payload
+          flutter build ipa --release \
+            --build-name=1.0.1 \
+            --build-number="$PROJECT_BUILD_NUMBER" \
+            --export-options-plist="$HOME/export_options.plist"
 
     artifacts:
-      - "*.ipa"
-      - build/ios/iphoneos/Runner.app
+      - build/ios/ipa/*.ipa
+      - build/ios/archive/*.xcarchive
       - /tmp/xcodebuild_logs/*.log
 
     publishing:
@@ -44,3 +58,8 @@ workflows:
         notify:
           success: true
           failure: true
+
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        # Add submit_to_app_store: true when the app record and store listing are ready.
